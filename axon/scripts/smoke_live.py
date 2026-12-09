@@ -28,6 +28,32 @@ def contiguity(trades):
             "contiguous": not holes}
 
 
+def open_diagnostic(trades, minute, official):
+    """Teste quelle définition de l'ouverture reproduit la bougie officielle."""
+    from decimal import Decimal
+    end = minute + timedelta(minutes=1)
+    inside = [t for t in trades if minute <= t.event_time < end]
+    before = [t for t in trades if t.event_time < minute]
+    off = Decimal(str(official["open"]))
+    by_time = min(inside, key=lambda t: (t.event_time, int(t.venue_trade_id))) if inside else None
+    by_id = min(inside, key=lambda t: int(t.venue_trade_id)) if inside else None
+    prev = max(before, key=lambda t: (t.event_time, int(t.venue_trade_id))) if before else None
+    first_ts = by_time.event_time if by_time else None
+    same_ts = [t for t in inside if t.event_time == first_ts]
+    row = lambda t: None if t is None else {"id": t.venue_trade_id, "time": t.event_time.isoformat(), "price": str(t.price)}  # noqa: E731
+    return {
+        "official_open": str(off),
+        "H1_previous_close": row(prev), "H1_matches": prev is not None and prev.price == off,
+        "H2_first_by_id": row(by_id), "H2_matches": by_id is not None and by_id.price == off,
+        "H3_first_by_time": row(by_time), "H3_matches": by_time is not None and by_time.price == off,
+        "trades_sharing_first_timestamp": [row(t) for t in same_ts][:10],
+        "id_order_equals_time_order": [t.venue_trade_id for t in sorted(inside, key=lambda t: (t.event_time, int(t.venue_trade_id)))]
+                                      == [t.venue_trade_id for t in sorted(inside, key=lambda t: int(t.venue_trade_id))],
+        "first_5_in_minute_by_time": [row(t) for t in sorted(inside, key=lambda t: (t.event_time, int(t.venue_trade_id)))[:5]],
+        "last_3_before_minute": [row(t) for t in sorted(before, key=lambda t: (t.event_time, int(t.venue_trade_id)))[-3:]],
+    }
+
+
 async def main() -> int:
     report: dict = {"run_at": datetime.now(timezone.utc).isoformat(), "checks": {}}
     ok = True
@@ -58,7 +84,8 @@ async def main() -> int:
                 "minute": minute.isoformat(), "trades_in_minute": ours.trade_count,
                 "ours": {"o": str(ours.open), "h": str(ours.high), "l": str(ours.low), "c": str(ours.close), "v": str(ours.volume)},
                 "official": {k: str(v) for k, v in match[0].items()},
-                "issues": check_against_official(ours, {k: str(v) for k, v in match[0].items()})}
+                "issues": check_against_official(ours, {k: str(v) for k, v in match[0].items()}),
+                "open_diagnostic": open_diagnostic(trades, minute, match[0])}
         else:
             ok = False
             report["checks"]["coinbase_candle_consistency"] = {

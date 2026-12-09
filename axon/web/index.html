@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXON — Terminal</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- Console d'initialisation : états réels issus de /api/health, pas d'animation préenregistrée -->
+<section id="boot" role="dialog" aria-modal="true" aria-labelledby="boot-title">
+  <div class="boot-box">
+    <div class="boot-brand"><span class="logo" aria-hidden="true">◆</span> <span id="boot-title">AXON</span><span class="boot-sub">initialisation du terminal</span></div>
+    <ol id="boot-checks" class="boot-checks" aria-live="polite"></ol>
+    <p id="boot-note" class="boot-note"></p>
+    <div class="boot-actions">
+      <button id="boot-enter" class="btn primary" disabled>Entrer</button>
+      <button id="boot-retry" class="btn">Relancer les contrôles</button>
+    </div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="statusbar" role="banner">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> AXON</div>
+    <div id="mode-badge" class="mode-badge"></div>
+    <label class="cmd">
+      <span class="sr-only">Commande</span>
+      <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="Commande ou symbole  (Ctrl+K)" aria-describedby="cmd-hint">
+    </label>
+    <span id="cmd-hint" class="sr-only">Tapez un code de fonction (CHART, MKT, LIQ…) ou un symbole (BTC, ETH, SOL)</span>
+    <div id="tickers" class="tickers" aria-label="Prix de référence"></div>
+    <div id="clocks" class="clocks" aria-label="Horloges"></div>
+    <div id="health-pills" class="pills" aria-label="Santé du système"></div>
+  </header>
+  <div id="demo-banner" class="demo-banner" hidden>MODE DÉMO — données synthétiques de fixtures. Aucun prix affiché n'est un prix de marché.</div>
+
+  <main class="workspace">
+    <aside class="panel left" aria-labelledby="wl-title">
+      <div class="panel-head"><h2 id="wl-title"><span class="fn">WL</span> Watchlist</h2><span class="head-meta" id="wl-meta"></span></div>
+      <table class="grid" id="watchlist">
+        <thead><tr><th scope="col">Instrument</th><th scope="col" class="num">Dernier</th><th scope="col" class="num">Var.</th><th scope="col" class="num">Âge</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="panel-foot">Variation sur la fenêtre réellement couverte (≤ 24 h), voir l'infobulle.</p>
+    </aside>
+
+    <section class="panel center" aria-labelledby="chart-title">
+      <div class="panel-head">
+        <h2 id="chart-title"><span class="fn">CHART</span> <span id="chart-symbol">—</span></h2>
+        <div class="tabs" role="tablist" aria-label="Vue graphique">
+          <button role="tab" aria-selected="true" class="tab active" data-view="price">Prix</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="LIQ — non implémenté (Vague B, tâche 01)">Heatmap</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="FLOW — non implémenté (Vague B, tâche 03)">Footprint</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="DERIV — non implémenté (Vague B, tâche 05) ; univers actuel : spot uniquement">Dérivés</button>
+        </div>
+        <div class="intervals" role="group" aria-label="Unité de temps" id="intervals"></div>
+      </div>
+      <div class="chart-meta" id="chart-meta" aria-live="polite"></div>
+      <div id="legend" class="legend" aria-live="off"></div>
+      <div id="chart" class="chart" role="img" aria-label="Graphique en chandeliers"><div id="chart-empty" class="chart-empty" hidden></div></div>
+    </section>
+
+    <aside class="panel right" aria-labelledby="intel-title">
+      <div class="panel-head"><h2 id="intel-title"><span class="fn">RADAR</span> Flux d'intelligence</h2></div>
+      <div class="empty-state">
+        <strong>Aucune source connectée.</strong>
+        <p>Les actualités, annonces et signaux d'agents arrivent en Vague C (tâche 07) et F. Rien n'est affiché tant qu'une source autorisée n'est pas branchée.</p>
+      </div>
+    </aside>
+
+    <section class="panel bottom" aria-labelledby="bottom-title">
+      <div class="panel-head">
+        <h2 id="bottom-title" class="sr-only">Activité</h2>
+        <div class="tabs" role="tablist" aria-label="Activité">
+          <button role="tab" aria-selected="true" class="tab active">Transactions</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="Exécution paper non implémentée (Vague F)">Positions</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="Exécution paper non implémentée (Vague F)">Ordres</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="Agents non implémentés (Vague F)">Agents</button>
+          <button role="tab" aria-selected="false" class="tab" disabled title="Contrôle de risque non implémenté (Vague F)">Risque</button>
+        </div>
+        <span class="head-meta" id="tape-meta"></span>
+      </div>
+      <div class="tape-wrap">
+        <table class="grid" id="tape">
+          <thead><tr><th scope="col">Heure (UTC)</th><th scope="col" class="num">Prix</th><th scope="col" class="num">Taille</th><th scope="col">Agresseur</th><th scope="col">ID</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="palette" class="palette" hidden role="dialog" aria-modal="true" aria-label="Palette de commandes">
+    <input id="palette-input" type="text" autocomplete="off" placeholder="Rechercher une fonction ou un symbole…" aria-controls="palette-list">
+    <ul id="palette-list" role="listbox"></ul>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</div>
+
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

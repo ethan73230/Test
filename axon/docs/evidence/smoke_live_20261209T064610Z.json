@@ -1,0 +1,27 @@
+{
+  "run_at": "2026-12-09T06:46:09.331281+00:00",
+  "checks": {
+    "coinbase_error": "AdapterError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+    "kraken_error": "AdapterError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+  },
+  "health": [
+    {
+      "source_id": "coinbase.exchange.rest",
+      "status": "OFFLINE",
+      "last_success": null,
+      "last_error": "r\u00e9seau : ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+      "last_error_at": "2026-12-09T06:46:09.802710+00:00",
+      "consecutive_failures": 1,
+      "last_latency_ms": null
+    },
+    {
+      "source_id": "kraken.spot.rest",
+      "status": "OFFLINE",
+      "last_success": null,
+      "last_error": "r\u00e9seau : ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+      "last_error_at": "2026-12-09T06:46:10.086462+00:00",
+      "consecutive_failures": 1,
+      "last_latency_ms": null
+    }
+  ]
+}

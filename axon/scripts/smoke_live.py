@@ -124,6 +124,31 @@ async def main() -> int:
     except Exception as e:  # noqa: BLE001
         ok = False
         report["checks"]["kraken_error"] = f"{type(e).__name__}: {e}"
+    # carnet Kraken WS v2 : 10 s de flux réel, toutes les empreintes CRC32 doivent être justes
+    try:
+        from decimal import Decimal
+        from axon.adapters.kraken_ws import ChecksummedBook, KrakenBookFeed
+        books = {"BTC/USD": ChecksummedBook("kraken:spot:BTC-USD", depth=10, price_exp=-1, qty_exp=-8),
+                 "ETH/USD": ChecksummedBook("kraken:spot:ETH-USD", depth=10, price_exp=-2, qty_exp=-8),
+                 "SOL/USD": ChecksummedBook("kraken:spot:SOL-USD", depth=10, price_exp=-2, qty_exp=-8)}
+        feed = KrakenBookFeed(books, depth=10)
+        task = asyncio.create_task(feed.run())
+        await asyncio.sleep(10)
+        feed.stop()
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        report["checks"]["kraken_ws_book"] = {
+            sym: b.stats() | {"spread_bps": str(b.spread_bps()) if b.usable and b.spread_bps() is not None else None}
+            for sym, b in books.items()} | {"reconnects": feed.reconnects, "resubscribes": feed.resubscribes,
+                                             "health": feed.health.as_dict()}
+        if any(b.checksum_fail or b.checksum_ok == 0 for b in books.values()):
+            ok = False
+    except Exception as e:  # noqa: BLE001
+        ok = False
+        report["checks"]["kraken_ws_error"] = f"{type(e).__name__}: {e}"
     report["health"] = [cb.health.as_dict(), kr.health.as_dict()]
     out = Path("docs/evidence")
     out.mkdir(parents=True, exist_ok=True)

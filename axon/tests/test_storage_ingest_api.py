@@ -114,3 +114,11 @@ async def test_malformed_payload_is_quarantined_and_not_stored(tmp_path):
         await ing._poll_one(inst)
     assert store.counts()["quarantine"] == 1 and store.counts()["trades"] == 0
     assert ing.states[inst.instrument_id].quarantined == 1
+
+
+def test_book_endpoint_is_honestly_unavailable_without_feed(tmp_path):
+    app = create_app(mode="demo", db_path=str(tmp_path / "b.db"))
+    with TestClient(app) as c:
+        r = c.get("/api/market/book", params={"instrument_id": "kraken:spot:BTC-USD"})
+        assert r.status_code == 503 and r.json()["error"]["code"] == "unavailable"
+        assert c.get("/api/market/book", params={"instrument_id": "nope"}).status_code == 404

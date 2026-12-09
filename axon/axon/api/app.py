@@ -33,6 +33,8 @@ class Runtime:
         self.store = Store(db_path)
         self.store.upsert_instruments(self.registry.instruments.values())
         self.ingestors = []
+        self.book_feed = None          # KrakenBookFeed en mode live
+        self.books: dict = {}          # instrument_id → ChecksummedBook
         self.tasks: list[asyncio.Task] = []
         self.started_at = datetime.now(timezone.utc)
 
@@ -59,6 +61,17 @@ def create_app(mode: str | None = None, db_path: str | None = None, start_ingest
             from ..adapters.coinbase import CoinbaseAdapter
             from ..adapters.kraken import KrakenAdapter
             from ..ingest.service import TradeIngestor
+            from ..adapters.kraken_ws import ChecksummedBook, KrakenBookFeed, exponent_of
+            ws_books = {}
+            for inst in rt.registry.instruments.values():
+                if inst.venue_id == "kraken":
+                    book = ChecksummedBook(inst.instrument_id, depth=25, price_exp=exponent_of(inst.tick_size),
+                                           qty_exp=exponent_of(inst.lot_size))
+                    rt.books[inst.instrument_id] = book
+                    ws_books[f"{inst.base_asset.upper()}/USD"] = book
+            ws_url = os.environ.get("AXON_KRAKEN_WS_URL")  # surcharge réservée aux tests locaux
+            rt.book_feed = KrakenBookFeed(ws_books, depth=25, **({"url": ws_url} if ws_url else {}))
+            rt.tasks.append(asyncio.create_task(rt.book_feed.run()))
             for adapter in (CoinbaseAdapter(), KrakenAdapter()):
                 insts = [i for i in rt.registry.instruments.values() if i.venue_id == adapter.info.venue_id]
                 ing = TradeIngestor(rt.store, adapter, insts)
@@ -67,6 +80,8 @@ def create_app(mode: str | None = None, db_path: str | None = None, start_ingest
         yield
         for ing in rt.ingestors:
             ing.stop()
+        if rt.book_feed:
+            rt.book_feed.stop()
         for t in rt.tasks:
             t.cancel()
 
@@ -106,6 +121,15 @@ def create_app(mode: str | None = None, db_path: str | None = None, start_ingest
                 comps.append({"id": f"ingest:{ing.adapter.info.source_id}", "label": f"Ingestion {ing.adapter.info.venue_id}",
                               "status": status, "detail": detail,
                               "streams": [s.as_dict() for s in ing.states.values()]})
+        if r.book_feed is not None:
+            h = r.book_feed.health
+            live = [b for b in r.books.values() if b.usable]
+            status = "OFFLINE" if h.status.value == "OFFLINE" else ("READY" if len(live) == len(r.books) else "DEGRADED")
+            comps.append({"id": "book:kraken", "label": "Carnet kraken (WS)", "status": status,
+                          "detail": f"{len(live)}/{len(r.books)} carnets valides · empreintes OK "
+                                    f"{sum(b.checksum_ok for b in r.books.values())} / fausses "
+                                    f"{sum(b.checksum_fail for b in r.books.values())} · reconnexions {r.book_feed.reconnects}"
+                                    + (f" · erreur : {h.last_error}" if h.last_error else "")})
         hist = "READY" if counts.get("trades") else "DEGRADED"
         comps.append({"id": "history", "label": "Stockage historique", "status": hist,
                       "detail": "transactions agrégées localement ; pas de backfill long en Vague A"})
@@ -180,6 +204,37 @@ def create_app(mode: str | None = None, db_path: str | None = None, start_ingest
         return {"meta": meta(quality="fixture" if rt().mode == "demo" else "ok",
                              aggressor_method="côté taker fourni par la plateforme (Coinbase : opposé du côté maker)"),
                 "data": rows}
+
+    @app.get("/api/market/book")
+    def book(instrument_id: str, levels: int = Query(25, ge=1, le=100)):
+        inst = _inst(instrument_id)
+        b = rt().books.get(instrument_id)
+        if b is None:
+            reason = ("Coinbase : le canal level2 exige une authentification et level2_batch (public) n'a ni "
+                      "séquence ni empreinte, donc aucune détection de mise à jour perdue ; non branché."
+                      if inst.venue_id == "coinbase" else "aucun flux de carnet pour cet instrument")
+            if rt().mode == "demo":
+                reason = "mode DÉMO : aucun carnet simulé n'est affiché"
+            error(503, "unavailable", reason)
+        now = datetime.now(timezone.utc)
+        age = (now - b.last_received_at).total_seconds() if b.last_received_at else None  # heure de réception locale
+        usable = b.usable and age is not None and age < 10
+        bands = {}
+        if usable:
+            for bps in (10, 25, 50):
+                bid, ask = b.depth_within_bps(Decimal(bps))
+                imb = b.imbalance(Decimal(bps))
+                bands[str(bps)] = {"bid_notional": str(bid), "ask_notional": str(ask),
+                                   "imbalance": None if imb is None else str(imb)}
+        return {"meta": meta(source_ids=["kraken.spot.ws.book"], quality="ok" if usable else "stale_or_invalid",
+                             freshness={"last_received_at": b.last_received_at.isoformat() if b.last_received_at else None,
+                                        "age_s": age, "basis": "heure de réception locale"},
+                             method="carnet L2 Kraken WS v2 tronqué à la profondeur souscrite, validé par CRC32"),
+                "data": {**b.stats(), "usable": usable,
+                         "levels": b.levels(levels) if usable else {"bids": [], "asks": []},
+                         "mid": str(b.mid()) if usable and b.mid() else None,
+                         "spread_bps": str(b.spread_bps()) if usable and b.spread_bps() is not None else None,
+                         "bands_bps": bands}}
 
     @app.get("/api/market/summary")
     def summary():

@@ -33,10 +33,18 @@ async def main() -> int:
     ok = True
     cb, kr = CoinbaseAdapter(), KrakenAdapter()
     try:
-        trades, _ = await cb.fetch_trades("BTC-USD", "coinbase:spot:BTC-USD")
-        report["checks"]["coinbase_trades"] = contiguity(trades)
         now = datetime.now(timezone.utc)
-        minute = bucket_start(now, "1m") - timedelta(minutes=2)
+        minute = bucket_start(now, "1m") - timedelta(minutes=2)   # minute close, à comparer
+        # remonter page par page (en-tête CB-AFTER) jusqu'à couvrir toute la minute visée
+        trades, cursor, pages = [], None, 0
+        while pages < 15:
+            page, cursor = await cb.fetch_trades_older("BTC-USD", "coinbase:spot:BTC-USD", cursor)
+            pages += 1
+            trades += page
+            if not page or not cursor or min(t.event_time for t in page) < minute:
+                break
+            await asyncio.sleep(0.4)   # reste sous les limites de débit publiques
+        report["checks"]["coinbase_trades"] = contiguity(trades) | {"pages": pages}
         official = await cb.fetch_candles("BTC-USD", 60, minute, minute + timedelta(minutes=1))
         report["checks"]["coinbase_candle_fields"] = sorted(official[0].keys()) if official else None
         agg = CandleAggregator("1m")
@@ -44,10 +52,17 @@ async def main() -> int:
             agg.add(t)
         ours = agg.candle(minute, now)
         match = [c for c in official if c["t"] == int(minute.timestamp())]
-        covered = trades and min(t.event_time for t in trades) <= minute
-        report["checks"]["coinbase_candle_consistency"] = (
-            {"issues": check_against_official(ours, {k: str(v) for k, v in match[0].items()})}
-            if match and covered else {"skipped": "minute hors de la fenêtre des 1000 dernières transactions"})
+        covered = bool(trades) and min(t.event_time for t in trades) < minute
+        if match and covered:
+            report["checks"]["coinbase_candle_consistency"] = {
+                "minute": minute.isoformat(), "trades_in_minute": ours.trade_count,
+                "ours": {"o": str(ours.open), "h": str(ours.high), "l": str(ours.low), "c": str(ours.close), "v": str(ours.volume)},
+                "official": {k: str(v) for k, v in match[0].items()},
+                "issues": check_against_official(ours, {k: str(v) for k, v in match[0].items()})}
+        else:
+            ok = False
+            report["checks"]["coinbase_candle_consistency"] = {
+                "skipped": f"minute non couverte après {pages} pages", "official_found": bool(match)}
     except Exception as e:  # noqa: BLE001
         ok = False
         report["checks"]["coinbase_error"] = f"{type(e).__name__}: {e}"

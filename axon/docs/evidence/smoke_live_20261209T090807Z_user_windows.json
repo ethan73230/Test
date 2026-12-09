@@ -1,0 +1,15 @@
+{
+  "note": "Rapport produit par l'utilisateur sur son poste Windows (réseau réel), collé dans la conversation le 2026-12-09.",
+  "run_at": "2026-12-09T09:08:07.371467+00:00",
+  "checks": {
+    "coinbase_trades": {"n": 1000, "min": 1177711049, "max": 1177712048, "holes": [], "contiguous": true},
+    "coinbase_candle_fields": ["close", "high", "low", "open", "t", "volume"],
+    "coinbase_candle_consistency": {"skipped": "minute hors de la fenêtre des 1000 dernières transactions"},
+    "kraken_trades": {"n": 1000, "min": 120855036, "max": 120856035, "holes": [], "contiguous": true, "last_cursor": "1796807284702745578"},
+    "kraken_ohlc_last_is_current": true
+  },
+  "health": [
+    {"source_id": "coinbase.exchange.rest", "status": "READY", "last_latency_ms": 71.46},
+    {"source_id": "kraken.spot.rest", "status": "READY", "last_latency_ms": 82.0}
+  ]
+}

@@ -1,6 +1,6 @@
 # AXON — matrice d'acceptation
 
-Commande : `python -m pytest -q` → **41 passed** (2026-12-09, Python 3.13, environnement hors ligne).
+Commande : `python -m pytest -q` → **43 passed** (2026-12-09, Python 3.13, environnement hors ligne).
 Captures : `docs/evidence/screenshots/` (mode démo étiqueté et mode live hors ligne).
 Test de fumée en direct : `docs/evidence/smoke_live_20261209T064610Z.json` → **échec attendu** : hôtes refusés par le proxy
 de l'environnement de développement. À relancer sur une machine connectée.
@@ -31,7 +31,11 @@ de l'environnement de développement. À relancer sur une machine connectée.
 | Limite de débit / panne explicites | `test_rate_limit_and_outage_update_health`, `test_kraken_error_semantics` | ✅ |
 | Capacité non prise en charge explicite | `test_unsupported_granularity_is_explicit`, API `7m` → 400 `unsupported` | ✅ |
 | Backoff plafonné avec jitter, circuit breaker | `test_backoff_is_capped_and_jittered`, `test_circuit_breaker_opens_then_half_opens` | ✅ |
-| Intégration réelle Coinbase/Kraken | `scripts/smoke_live.py` | ❌ **bloqué** (réseau de l'environnement) |
+| Intégration réelle Coinbase/Kraken : parsing, santé | `docs/evidence/smoke_live_20261209T090807Z_user_windows.json` (poste utilisateur) | ✅ **vérifié en direct** (1000 trades chacun, READY, ~70–80 ms) |
+| Contiguïté des trade_id (base de la détection de trous) | idem, champ `contiguous` | ✅ **vérifié en direct** sur BTC (Coinbase et Kraken) |
+| Disposition des bougies Coinbase | idem : 6 champs avec volume | ✅ vérifié en direct |
+| Dernière ligne OHLC Kraken = intervalle en cours | idem | ✅ vérifié en direct |
+| Bougie agrégée = bougie officielle Coinbase | `smoke_live.py` avec remontée paginée (CB-AFTER) | ⏳ premier essai sauté (fenêtre trop courte) ; script corrigé, à relancer |
 
 ## UI
 

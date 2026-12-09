@@ -53,3 +53,25 @@ Cotation en **USD** uniquement. USDT/USDC seront des actifs de cotation distinct
   incomplète), `empty` (couvert, aucune transaction), `gap` (non couvert après le début de collecte),
   `before_history` (avant toute collecte). Les intervalles sans transaction n'ont **pas** d'OHLC (aucun forward-fill).
 - **Volume** : achat agresseur, vente agresseur et côté inconnu sont comptés séparément.
+
+## Constat du 2026-12-09 : bougies officielles Coinbase vs agrégat des transactions
+
+Preuve : `docs/evidence/smoke_live_20261209T091854Z_user_windows_10min.json` (10 000 transactions BTC-USD réelles,
+IDs contigus, 10 minutes closes de 09:08 à 09:17 UTC).
+
+| Champ | Accord sur 10 minutes |
+|---|---|
+| Volume | **10/10 identiques** (au 1e-8 BTC) → même ensemble de transactions par minute |
+| Plus bas | 10/10 |
+| Clôture | 10/10 |
+| Plus haut | 6/10 — dans les 4 écarts, l'agrégat AXON est **plus haut** que la bougie officielle (jusqu'à +17,65 $) |
+| Ouverture | 8/10 — sur les minutes discriminantes, l'ouverture officielle = 1re transaction de la minute (4/5), jamais la clôture précédente (0/5) |
+
+Interprétation : comme le volume est identique, les écarts de plus haut et d'ouverture ne viennent pas de transactions
+manquantes ou en double côté AXON. Les bougies REST de Coinbase ne sont donc pas un simple max/premier des transactions
+publiées ; la cause exacte n'est pas documentée publiquement à notre connaissance et n'est **pas établie**.
+
+Décision : l'**agrégat des transactions** reste la source de référence d'AXON (exact, reproductible, auditable jusqu'à
+la transaction). Les bougies officielles restent une source secondaire, affichée comme telle, avec un indicateur
+d'écart. Le contrôle de cohérence suit le volume, le plus bas et la clôture comme invariants stricts, et le plus haut
+et l'ouverture comme écarts tolérés et consignés.

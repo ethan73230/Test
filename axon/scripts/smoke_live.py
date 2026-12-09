@@ -60,36 +60,58 @@ async def main() -> int:
     cb, kr = CoinbaseAdapter(), KrakenAdapter()
     try:
         now = datetime.now(timezone.utc)
-        minute = bucket_start(now, "1m") - timedelta(minutes=2)   # minute close, à comparer
-        # remonter page par page (en-tête CB-AFTER) jusqu'à couvrir toute la minute visée
+        n_min = 10
+        last_closed = bucket_start(now, "1m") - timedelta(minutes=1)   # dernière minute close
+        first_min = last_closed - timedelta(minutes=n_min - 1)
+        # remonter page par page (en-tête CB-AFTER) jusqu'à couvrir les n_min minutes + la précédente
         trades, cursor, pages = [], None, 0
-        while pages < 15:
+        while pages < 30:
             page, cursor = await cb.fetch_trades_older("BTC-USD", "coinbase:spot:BTC-USD", cursor)
             pages += 1
             trades += page
-            if not page or not cursor or min(t.event_time for t in page) < minute:
+            if not page or not cursor or min(t.event_time for t in page) < first_min - timedelta(seconds=30):
                 break
             await asyncio.sleep(0.4)   # reste sous les limites de débit publiques
         report["checks"]["coinbase_trades"] = contiguity(trades) | {"pages": pages}
-        official = await cb.fetch_candles("BTC-USD", 60, minute, minute + timedelta(minutes=1))
+        official = await cb.fetch_candles("BTC-USD", 60, first_min, last_closed + timedelta(minutes=1))
         report["checks"]["coinbase_candle_fields"] = sorted(official[0].keys()) if official else None
+        off_by_t = {c["t"]: c for c in official}
         agg = CandleAggregator("1m")
         for t in trades:
             agg.add(t)
-        ours = agg.candle(minute, now)
-        match = [c for c in official if c["t"] == int(minute.timestamp())]
-        covered = bool(trades) and min(t.event_time for t in trades) < minute
-        if match and covered:
-            report["checks"]["coinbase_candle_consistency"] = {
-                "minute": minute.isoformat(), "trades_in_minute": ours.trade_count,
-                "ours": {"o": str(ours.open), "h": str(ours.high), "l": str(ours.low), "c": str(ours.close), "v": str(ours.volume)},
-                "official": {k: str(v) for k, v in match[0].items()},
-                "issues": check_against_official(ours, {k: str(v) for k, v in match[0].items()}),
-                "open_diagnostic": open_diagnostic(trades, minute, match[0])}
-        else:
+        earliest = min(t.event_time for t in trades) if trades else now
+        minutes, tally = [], {"compared": 0, "identical": 0, "discriminating": 0,
+                              "H1_previous_close": 0, "H2_first_by_id": 0, "H3_first_by_time": 0}
+        m = first_min
+        while m <= last_closed:
+            off = off_by_t.get(int(m.timestamp()))
+            if off is None or earliest >= m:
+                minutes.append({"minute": m.isoformat(), "skipped": "bougie officielle absente" if off is None else "non couverte"})
+            else:
+                ours = agg.candle(m, now)
+                offs = {k: str(v) for k, v in off.items()}
+                issues = check_against_official(ours, offs)
+                d = open_diagnostic(trades, m, off)
+                tally["compared"] += 1
+                tally["identical"] += not issues
+                # minute discriminante : la clôture précédente et la 1re transaction ont des prix différents
+                disc = bool(d["H1_previous_close"] and d["H3_first_by_time"]
+                            and d["H1_previous_close"]["price"] != d["H3_first_by_time"]["price"])
+                if disc:
+                    tally["discriminating"] += 1
+                    for h, key in (("H1_previous_close", "H1_matches"), ("H2_first_by_id", "H2_matches"),
+                                   ("H3_first_by_time", "H3_matches")):
+                        tally[h] += bool(d[key])
+                minutes.append({"minute": m.isoformat(), "n": ours.trade_count, "issues": issues,
+                                "official_open": d["official_open"],
+                                "prev_close": (d["H1_previous_close"] or {}).get("price"),
+                                "first_by_time": (d["H3_first_by_time"] or {}).get("price"),
+                                "id_order_equals_time_order": d["id_order_equals_time_order"],
+                                "discriminating": disc})
+            m += timedelta(minutes=1)
+        report["checks"]["coinbase_candle_consistency"] = {"summary": tally, "minutes": minutes}
+        if tally["compared"] == 0:
             ok = False
-            report["checks"]["coinbase_candle_consistency"] = {
-                "skipped": f"minute non couverte après {pages} pages", "official_found": bool(match)}
     except Exception as e:  # noqa: BLE001
         ok = False
         report["checks"]["coinbase_error"] = f"{type(e).__name__}: {e}"

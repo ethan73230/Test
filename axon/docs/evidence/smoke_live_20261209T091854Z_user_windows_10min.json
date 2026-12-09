@@ -1,0 +1,173 @@
+{
+  "run_at": "2026-12-09T09:18:54.118565+00:00",
+  "checks": {
+    "coinbase_trades": {
+      "n": 10000,
+      "min": 1177711416,
+      "max": 1177721415,
+      "holes": [],
+      "contiguous": true,
+      "pages": 10
+    },
+    "coinbase_candle_fields": [
+      "close",
+      "high",
+      "low",
+      "open",
+      "t",
+      "volume"
+    ],
+    "coinbase_candle_consistency": {
+      "summary": {
+        "compared": 10,
+        "identical": 5,
+        "discriminating": 5,
+        "H1_previous_close": 0,
+        "H2_first_by_id": 4,
+        "H3_first_by_time": 4
+      },
+      "minutes": [
+        {
+          "minute": "2026-12-09T09:08:00+00:00",
+          "n": 878,
+          "issues": [],
+          "official_open": "48373.98",
+          "prev_close": "48373.97000000",
+          "first_by_time": "48373.98000000",
+          "id_order_equals_time_order": true,
+          "discriminating": true
+        },
+        {
+          "minute": "2026-12-09T09:09:00+00:00",
+          "n": 892,
+          "issues": [],
+          "official_open": "48402.61",
+          "prev_close": "48402.62000000",
+          "first_by_time": "48402.61000000",
+          "id_order_equals_time_order": true,
+          "discriminating": true
+        },
+        {
+          "minute": "2026-12-09T09:10:00+00:00",
+          "n": 660,
+          "issues": [
+            "high: agr\u00e9g\u00e9=48427.42000000 officiel=48417.43"
+          ],
+          "official_open": "48393.6",
+          "prev_close": "48393.60000000",
+          "first_by_time": "48393.60000000",
+          "id_order_equals_time_order": true,
+          "discriminating": false
+        },
+        {
+          "minute": "2026-12-09T09:11:00+00:00",
+          "n": 693,
+          "issues": [],
+          "official_open": "48414.01",
+          "prev_close": "48413.21000000",
+          "first_by_time": "48414.01000000",
+          "id_order_equals_time_order": true,
+          "discriminating": true
+        },
+        {
+          "minute": "2026-12-09T09:12:00+00:00",
+          "n": 807,
+          "issues": [
+            "open: agr\u00e9g\u00e9=48434.65000000 officiel=48434.78"
+          ],
+          "official_open": "48434.78",
+          "prev_close": "48434.65000000",
+          "first_by_time": "48434.65000000",
+          "id_order_equals_time_order": true,
+          "discriminating": false
+        },
+        {
+          "minute": "2026-12-09T09:13:00+00:00",
+          "n": 562,
+          "issues": [],
+          "official_open": "48415.35",
+          "prev_close": "48415.35000000",
+          "first_by_time": "48415.35000000",
+          "id_order_equals_time_order": true,
+          "discriminating": false
+        },
+        {
+          "minute": "2026-12-09T09:14:00+00:00",
+          "n": 675,
+          "issues": [],
+          "official_open": "48414.87",
+          "prev_close": "48414.87000000",
+          "first_by_time": "48414.87000000",
+          "id_order_equals_time_order": true,
+          "discriminating": false
+        },
+        {
+          "minute": "2026-12-09T09:15:00+00:00",
+          "n": 752,
+          "issues": [
+            "high: agr\u00e9g\u00e9=48471.16000000 officiel=48468.99"
+          ],
+          "official_open": "48411.65",
+          "prev_close": "48411.65000000",
+          "first_by_time": "48411.65000000",
+          "id_order_equals_time_order": true,
+          "discriminating": false
+        },
+        {
+          "minute": "2026-12-09T09:16:00+00:00",
+          "n": 1197,
+          "issues": [
+            "high: agr\u00e9g\u00e9=48617.65000000 officiel=48600"
+          ],
+          "official_open": "48456.91",
+          "prev_close": "48456.36000000",
+          "first_by_time": "48456.91000000",
+          "id_order_equals_time_order": true,
+          "discriminating": true
+        },
+        {
+          "minute": "2026-12-09T09:17:00+00:00",
+          "n": 1542,
+          "issues": [
+            "open: agr\u00e9g\u00e9=48571.60000000 officiel=48570.8",
+            "high: agr\u00e9g\u00e9=48575.58000000 officiel=48575.36"
+          ],
+          "official_open": "48570.8",
+          "prev_close": "48570.72000000",
+          "first_by_time": "48571.60000000",
+          "id_order_equals_time_order": true,
+          "discriminating": true
+        }
+      ]
+    },
+    "kraken_trades": {
+      "n": 1000,
+      "min": 120856068,
+      "max": 120857067,
+      "holes": [],
+      "contiguous": true,
+      "last_cursor": "1796807940619297588"
+    },
+    "kraken_ohlc_last_is_current": true
+  },
+  "health": [
+    {
+      "source_id": "coinbase.exchange.rest",
+      "status": "READY",
+      "last_success": "2026-12-09T09:19:00.806218+00:00",
+      "last_error": null,
+      "last_error_at": null,
+      "consecutive_failures": 0,
+      "last_latency_ms": 75.1033000415191
+    },
+    {
+      "source_id": "kraken.spot.rest",
+      "status": "READY",
+      "last_success": "2026-12-09T09:19:01.382632+00:00",
+      "last_error": null,
+      "last_error_at": null,
+      "consecutive_failures": 0,
+      "last_latency_ms": 98.33780000917614
+    }
+  ]
+}

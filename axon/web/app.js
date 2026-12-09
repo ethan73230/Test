@@ -91,6 +91,8 @@ function renderPills(health) {
 
 /* ------------------------------------------------------------------ watchlist + tickers */
 const fmtPx = (s) => { if (s == null) return "—"; const n = Number(s); return n >= 1000 ? n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }); };
+const trimDec = (s) => { if (s == null) return "—"; const t = String(s).includes(".") ? String(s).replace(/0+$/, "").replace(/\.$/, "") : String(s); return t || "0"; };
+const fmtSpan = (iso) => { if (!iso) return ""; const s = (Date.now() - Date.parse(iso)) / 1000; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? `${Math.round(s / 3600)} h` : "24 h"; };
 const fmtAge = (s) => s == null ? "—" : s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`;
 const label = (id) => { const [venue, , pair] = id.split(":"); return { venue, pair }; };
 
@@ -103,6 +105,7 @@ function renderWatchlist() {
     const c1 = el("td"); c1.append(el("span", null, pair + " "), el("span", "venue", `${venue} · spot`));
     const chg = sm.change_pct == null ? null : Number(sm.change_pct);
     const c3 = el("td", "num " + (chg == null ? "muted" : chg >= 0 ? "up cell-up" : "down cell-down"), chg == null ? "n/d" : `${chg >= 0 ? "+" : "−"}${Math.abs(chg).toFixed(2)} %`);
+    if (chg != null) c3.append(el("span", "span-dur", " " + fmtSpan(sm.change_window_from)));
     c3.title = sm.change_window_from ? `Depuis ${sm.change_window_from} (première transaction couverte de la fenêtre 24 h)` : "Indisponible : aucune transaction dans la fenêtre";
     const c4 = el("td", "num " + (sm.status === "stale" ? "warn" : "muted"), sm.status === "unavailable" ? "indispo." : fmtAge(sm.age_s));
     tr.append(c1, el("td", "num", sm.status === "unavailable" ? "—" : fmtPx(sm.last)), c3, c4);
@@ -117,7 +120,7 @@ function renderWatchlist() {
     const d = el("div", "tick num" + (sm.status !== "fresh" ? " stale" : ""));
     d.append(el("b", null, base));
     d.append(document.createTextNode(sm.last ? fmtPx(sm.last) + " " : "n/d "));
-    if (sm.change_pct != null) { const c = Number(sm.change_pct); d.append(el("span", "chg " + (c >= 0 ? "up" : "down"), `${c >= 0 ? "▲" : "▼"}${Math.abs(c).toFixed(2)}%`)); }
+    if (sm.change_pct != null) { const c = Number(sm.change_pct); d.append(el("span", "chg " + (c >= 0 ? "up" : "down"), `${c >= 0 ? "▲" : "▼"}${Math.abs(c).toFixed(2)}%`)); d.append(el("span", "span-dur", " /" + fmtSpan(sm.change_window_from))); }
     d.title = `coinbase:spot:${base}-USD — ${sm.status || "indisponible"}${sm.last_time ? " · " + sm.last_time : ""}`;
     tk.append(d);
   }
@@ -184,7 +187,15 @@ async function loadCandles(full) {
     const { candles, vols, gaps } = toBars(r.data);
     if (full || S.lastLoadKey !== key) {
       S.candleSeries.setData(candles); S.volSeries.setData(vols); S.gapSeries.setData(gaps);
-      S.chart.timeScale().scrollToRealTime(); S.lastLoadKey = key;
+      S.lastLoadKey = key;
+      // cadrage : ne pas montrer des heures de vide avant le début de la collecte
+      const firstData = candles.findIndex((b) => b.open !== undefined);
+      if (firstData > 0) {
+        const n = candles.length;
+        S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, Math.min(firstData - 2, n - 15)), to: n + 2 });
+      } else {
+        S.chart.timeScale().scrollToRealTime();
+      }
     } else {
       // rafraîchissement : les révisions tardives peuvent toucher des bougies anciennes, donc on
       // recharge la série complète puis on restaure exactement la plage visible (zoom conservé)
@@ -240,7 +251,7 @@ async function loadTape() {
     for (const t of r.data) {
       const side = t.aggressor === "buy" ? ["ACHAT ▲", "up"] : t.aggressor === "sell" ? ["VENTE ▼", "down"] : ["inconnu", "muted"];
       const tr = el("tr");
-      tr.append(el("td", "mono", t.event_time.slice(11, 23)), el("td", "num " + side[1], fmtPx(t.price)), el("td", "num", Number(t.size).toFixed(6)), el("td", side[1], side[0]), el("td", "mono muted", t.venue_trade_id));
+      tr.append(el("td", "mono", t.event_time.slice(11, 23)), el("td", "num " + side[1], fmtPx(t.price)), el("td", "num", trimDec(t.size)), el("td", side[1], side[0]), el("td", "mono muted", t.venue_trade_id));
       tb.append(tr);
     }
     $("tape-meta").textContent = `${r.data.length} dernières · qualité ${r.meta.quality}`;

@@ -113,3 +113,18 @@ def test_circuit_breaker_opens_then_half_opens():
     cb.record(False, 0)
     cb.record(False, 1)
     assert not cb.allow(5) and cb.allow(12)
+
+
+async def test_coinbase_backfill_pagination_uses_cb_after_header():
+    seen = []
+
+    def handler(req):
+        seen.append(req.url.params.get("after"))
+        if req.url.params.get("after") is None:
+            return httpx.Response(200, json=load("coinbase/trades_btc_usd.json"), headers={"CB-AFTER": "1001"})
+        return httpx.Response(200, json=[], headers={})
+    a = await _mock_adapter(coinbase.CoinbaseAdapter, handler)
+    page, cursor = await a.fetch_trades_older("BTC-USD", I)
+    assert len(page) == 3 and cursor == "1001"
+    page2, cursor2 = await a.fetch_trades_older("BTC-USD", I, cursor)
+    assert page2 == [] and cursor2 is None and seen == [None, "1001"]

@@ -120,6 +120,20 @@ class CoinbaseAdapter:
         cursor = str(max(int(t.venue_trade_id) for t in trades)) if trades else since
         return trades, cursor
 
+    async def fetch_trades_older(self, venue_symbol: str, instrument_id: str, after: str | None = None):
+        """Page plus ancienne (backfill) : `after` = curseur renvoyé par l'en-tête CB-AFTER de la page précédente.
+
+        Renvoie (transactions, curseur de la page encore plus ancienne ou None).
+        """
+        params: dict = {"limit": 1000}
+        if after:
+            params["after"] = after
+        body, resp = await self._get(f"/products/{venue_symbol}/trades", params)
+        if not isinstance(body, list):
+            raise AdapterError("malformed", "réponse trades non-liste")
+        trades = [parse_trade(x, instrument_id) for x in body]
+        return trades, resp.headers.get("cb-after")
+
     async def fetch_candles(self, venue_symbol: str, granularity_s: int, start=None, end=None):
         if granularity_s not in GRANULARITIES:
             raise AdapterError("unsupported", f"granularité {granularity_s}s non prise en charge")

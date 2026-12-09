@@ -58,8 +58,8 @@ Décisions et compromis :
 | A.4 | Stockage SQLite + migrations up/down | vérifié | `test_migrations_up_down_up` |
 | A.5 | Agrégation de bougies (1s→1w), vide/trou/avant-historique/partiel, corrections tardives | vérifié | `tests/test_candles.py` (10 tests) |
 | A.6 | Carnet L2 snapshot/delta, trou de séquence → invalidation → resnapshot + rejeu | vérifié (moteur) | `tests/test_orderbook.py` ; **aucun flux L2 réel branché** |
-| A.7 | Adaptateur Coinbase REST (trades, candles) | implémenté | fixtures OK ; **bloqué en direct** (réseau) → `scripts/smoke_live.py` |
-| A.8 | Adaptateur Kraken REST (trades, OHLC) | implémenté | idem |
+| A.7 | Adaptateur Coinbase REST (trades, candles, backfill paginé) | vérifié en direct (parsing, contiguïté) | `docs/evidence/smoke_live_20261209T090807Z_user_windows.json` ; cohérence des bougies à relancer |
+| A.8 | Adaptateur Kraken REST (trades, OHLC) | vérifié en direct | idem |
 | A.9 | Ingestion bornée, backoff+jitter, circuit breaker, couverture | implémenté | `test_ingest_dedup_coverage_and_gap_detection` ; boucle réelle non exercée en direct |
 | A.10 | API santé/instruments/bougies/trades/résumé | vérifié | `tests/test_storage_ingest_api.py` |
 | A.11 | Console de démarrage à états réels, espace de travail, palette de commandes | vérifié (démo + live hors ligne) | `docs/evidence/screenshots/*.png` |

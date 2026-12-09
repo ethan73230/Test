@@ -1,6 +1,6 @@
 # AXON — matrice d'acceptation
 
-Commande : `python -m pytest -q` → **43 passed** (2026-12-09, Python 3.13, environnement hors ligne).
+Commande : `python -m pytest -q` → **51 passed** (2026-12-09, Python 3.13, environnement hors ligne).
 Captures : `docs/evidence/screenshots/` (mode démo étiqueté et mode live hors ligne).
 Test de fumée en direct : `docs/evidence/smoke_live_20261209T064610Z.json` → **échec attendu** : hôtes refusés par le proxy
 de l'environnement de développement. À relancer sur une machine connectée.
@@ -36,6 +36,9 @@ de l'environnement de développement. À relancer sur une machine connectée.
 | Disposition des bougies Coinbase | idem : 6 champs avec volume | ✅ vérifié en direct |
 | Dernière ligne OHLC Kraken = intervalle en cours | idem | ✅ vérifié en direct |
 | Bougie agrégée = bougie officielle Coinbase | `smoke_live.py` avec remontée paginée (CB-AFTER) | ⏳ premier essai sauté (fenêtre trop courte) ; script corrigé, à relancer |
+
+| Carnet Kraken : empreinte CRC32, troncature, qty=0, resouscription | `tests/test_kraken_book.py` (dont bout en bout contre un serveur WebSocket local) | ✅ fixtures · ⏳ direct |
+| Fraîcheur du carnet sur l'heure de réception, pas l'heure plateforme | `test_end_to_end_against_local_websocket_server` | ✅ |
 
 ## UI
 

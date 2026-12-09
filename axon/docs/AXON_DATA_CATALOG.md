@@ -8,6 +8,7 @@ Aucune donnée n'est présentée comme active tant qu'un test de fumée en direc
 |---|---|---|---|---|---|---|
 | `coinbase.exchange.rest` | Coinbase Exchange | `GET /products/{id}/trades`, `GET /products/{id}/candles` | aucune | trades_rest, candles_rest | `side` = côté **maker** → agresseur = opposé | implémenté, **non vérifié en direct** |
 | `kraken.spot.rest` | Kraken Spot | `GET /0/public/Trades`, `GET /0/public/OHLC` | aucune | trades_rest, candles_rest | `b`/`s` = côté taker | implémenté, **non vérifié en direct** |
+| `kraken.spot.ws.book` | Kraken Spot | `wss://ws.kraken.com/v2`, canal `book`, profondeur 25 | aucune | book_l2_ws | — | implémenté, vérifié contre serveur local ; **à vérifier en direct** |
 | `demo.fixture` | — | générateur local `axon/ingest/demo.py` (graine 7) | — | trades | aléatoire | **synthétique**, qualité `fixture` |
 | `registry.seed` | — | `axon/domain/seed.py` | — | instruments | — | valeurs d'amorçage à remplacer par les métadonnées des plateformes |
 
@@ -75,3 +76,15 @@ Décision : l'**agrégat des transactions** reste la source de référence d'AXO
 la transaction). Les bougies officielles restent une source secondaire, affichée comme telle, avec un indicateur
 d'écart. Le contrôle de cohérence suit le volume, le plus bas et la clôture comme invariants stricts, et le plus haut
 et l'ouverture comme écarts tolérés et consignés.
+
+## Carnets d'ordres (2026-12-09)
+
+- **Kraken WS v2** : snapshot puis mises à jour, sans numéro de séquence. L'intégrité repose sur l'empreinte CRC32
+  (10 meilleurs asks croissants puis 10 meilleurs bids décroissants, prix et quantités sans point ni zéros de tête,
+  à la précision de l'instrument). AXON tronque le carnet à la profondeur souscrite après chaque message, comme le
+  demande le guide Kraken. Une empreinte fausse invalide le carnet : désabonnement, réabonnement et nouveau snapshot.
+  La fraîcheur se mesure à l'heure de réception locale ; l'écart avec l'heure plateforme est publié (`clock_skew_s`).
+- **Coinbase** : non branché. Le canal `level2` exige une authentification ; `level2_batch`, public, n'a ni séquence
+  ni empreinte, donc une mise à jour perdue passerait inaperçue. AXON préfère afficher « indisponible ».
+- Rien n'est encore persisté : le carnet vit en mémoire. La heatmap (tâche 01) exigera des snapshots échantillonnés,
+  avec une rétention bornée.

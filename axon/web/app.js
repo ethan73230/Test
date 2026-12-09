@@ -5,7 +5,7 @@ const FUNCTIONS = [
   ["MKT", "Vue d'ensemble du marché", "partiel", "barre d'état + watchlist"],
   ["CHART", "Graphiques professionnels", "prêt", "chandeliers depuis transactions"],
   ["FLOW", "Footprint et flux d'ordres", "Vague B", "tâche 03"],
-  ["LIQ", "Liquidité du carnet + liquidations", "Vague B", "tâches 01–02"],
+  ["LIQ", "Liquidité du carnet + liquidations", "partiel", "carnet Kraken validé par CRC32 ; heatmap et liquidations : Vague B"],
   ["WHALE", "Smart money", "Vague C", "tâche 04"],
   ["DERIV", "Perpétuels / futures", "Vague B", "tâche 05"],
   ["OPT", "Options", "Vague C", "tâche 06"],
@@ -230,7 +230,7 @@ function select(id) {
   S.sel = id; const { venue, pair } = label(id);
   $("chart-symbol").textContent = `${pair} · ${venue} · spot`;
   try { localStorage.setItem("axon.sel", id); } catch (_) { /* stockage indisponible */ }
-  renderWatchlist(); loadCandles(true); loadTape();
+  renderWatchlist(); loadCandles(true); loadTape(); loadBook();
 }
 
 function renderIntervals() {
@@ -256,6 +256,49 @@ async function loadTape() {
     }
     $("tape-meta").textContent = `${r.data.length} dernières · qualité ${r.meta.quality}`;
   } catch (e) { $("tape-meta").textContent = `Tape indisponible : ${e.message}`; }
+}
+
+/* ------------------------------------------------------------------ carnet */
+const BOOK_ROWS = 12;
+async function loadBook() {
+  if (!S.sel) return;
+  const box = $("book"), stats = $("book-stats"), meta = $("book-meta");
+  let r;
+  try {
+    const resp = await fetch(`/api/market/book?instrument_id=${encodeURIComponent(S.sel)}&levels=${BOOK_ROWS}`, { cache: "no-store" });
+    r = await resp.json();
+    if (!resp.ok) {
+      box.replaceChildren(); stats.replaceChildren(); meta.textContent = "indisponible";
+      const d = el("div", "book-unavail"); d.append(el("strong", null, "Carnet indisponible. "), document.createTextNode((r.error && r.error.message) || ""));
+      box.append(d); return;
+    }
+  } catch (e) { meta.textContent = `erreur : ${e.message}`; return; }
+  const b = r.data;
+  meta.textContent = `kraken WS · ${b.state}${r.meta.freshness.age_s != null ? " · " + fmtAge(r.meta.freshness.age_s) : ""}`;
+  stats.replaceChildren();
+  const stat = (k, v, cls) => { const d = el("div", cls); d.append(document.createTextNode(k + " "), el("b", null, v)); stats.append(d); };
+  stat("spread", b.spread_bps != null ? `${Number(b.spread_bps).toFixed(2)} bps` : "n/d");
+  const imb = b.bands_bps["25"] && b.bands_bps["25"].imbalance;
+  stat("déséq. ±25 bps", imb != null ? `${Number(imb) >= 0 ? "+" : "−"}${Math.abs(Number(imb)).toFixed(3)}` : "n/d");
+  stat("empreintes OK", String(b.checksum_ok));
+  stat("fausses", String(b.checksum_fail), b.checksum_fail ? "warn" : null);
+  box.replaceChildren();
+  if (!b.usable) {
+    const d = el("div", "book-unavail"); d.append(el("strong", null, "Carnet non utilisable. "), document.createTextNode(b.invalid_reason || "données périmées ou en attente de snapshot"));
+    box.append(d); return;
+  }
+  const asks = b.levels.asks.slice(0, BOOK_ROWS).reverse(), bids = b.levels.bids.slice(0, BOOK_ROWS);
+  const maxQ = Math.max(...asks.concat(bids).map(([, q]) => Number(q)), 1e-12);
+  const hdr = el("div", "row hdr"); hdr.append(el("span", null, "Prix"), el("span", null, "Quantité"), el("span", null, "Notionnel $")); box.append(hdr);
+  const row = (cls, p, q) => {
+    const d = el("div", `row ${cls}`); d.setAttribute("role", "row");
+    const bar = el("div", "bar"); bar.style.width = `${Math.min(100, (Number(q) / maxQ) * 100)}%`; d.append(bar);
+    d.append(el("span", null, fmtPx(p)), el("span", null, trimDec(q)), el("span", null, Math.round(Number(p) * Number(q)).toLocaleString("fr-FR")));
+    d.title = `${cls === "ask" ? "Vente" : "Achat"} au repos : ${p} × ${q}`; return d;
+  };
+  for (const [p, q] of asks) box.append(row("ask", p, q));
+  box.append(el("div", "mid", `mid ${fmtPx(b.mid)} · spread ${b.spread_bps != null ? Number(b.spread_bps).toFixed(2) + " bps" : "n/d"}`));
+  for (const [p, q] of bids) box.append(row("bid", p, q));
 }
 
 /* ------------------------------------------------------------------ commandes */
@@ -322,6 +365,7 @@ async function enter() {
   setInterval(refreshSummary, 3000);
   setInterval(() => loadCandles(false), 3000);
   setInterval(loadTape, 3000);
+  setInterval(loadBook, 1000);
   setInterval(async () => { try { S.health = await api("/api/health"); renderPills(S.health); } catch (_) { /* reste affiché */ } }, 10000);
 }
 

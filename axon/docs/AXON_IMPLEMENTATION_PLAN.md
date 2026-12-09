@@ -63,7 +63,9 @@ Décisions et compromis :
 | A.9 | Ingestion bornée, backoff+jitter, circuit breaker, couverture | implémenté | `test_ingest_dedup_coverage_and_gap_detection` ; boucle réelle non exercée en direct |
 | A.10 | API santé/instruments/bougies/trades/résumé | vérifié | `tests/test_storage_ingest_api.py` |
 | A.11 | Console de démarrage à états réels, espace de travail, palette de commandes | vérifié (démo + live hors ligne) | `docs/evidence/screenshots/*.png` |
-| A.12 | Flux WebSocket (trades + L2) par plateforme | backlog | dépend de A.7/A.8 vérifiés en direct |
+| A.12a | Carnet L2 Kraken WS v2 (profondeur 25), empreinte CRC32, troncature, resouscription sur empreinte fausse, reconnexion | implémenté ; vérifié contre serveur local | `tests/test_kraken_book.py` (7 tests dont bout en bout) ; **vérification en direct : `scripts.smoke_live` → `kraken_ws_book`** |
+| A.12b | Carnet Coinbase | bloqué (choix assumé) | `level2` exige une authentification ; `level2_batch` public sans séquence ni empreinte → pas de détection de pertes ; affiché « indisponible » avec la raison |
+| A.12c | Transactions par WebSocket (Coinbase `matches`, Kraken `trade`) | backlog | l'interrogation REST est vérifiée en direct et suffit pour l'instant |
 | A.13 | Métadonnées instruments depuis Coinbase `/products` et Kraken `/AssetPairs` | backlog | valeurs d'amorçage dans `axon/domain/seed.py` |
 | A.14 | Backfill de bougies officielles + contrôle de cohérence | backlog | table et fonction `check_against_official` prêtes |
 | A.15 | Mesures p50/p95/p99 ingestion→affichage | backlog | p50 événement→ingestion seulement |

@@ -1,30 +1,24 @@
 {
-  "cash": 124.63815950031693,
+  "cash": 141.3353460728841,
   "starting_cash": 200,
   "positions": {
-    "AFRM": {
-      "shares": 0.25851041212665404,
-      "entry_price": 60.52000045776367,
-      "entry_date": "2026-11-25",
-      "days_held": 14
-    },
     "PLTR": {
       "shares": 0.08079148983808498,
       "entry_price": 172.1699981689453,
       "entry_date": "2026-11-27",
-      "days_held": 12
+      "days_held": 13
     },
     "CVNA": {
       "shares": 0.17742054338792224,
       "entry_price": 70.98999786376953,
       "entry_date": "2026-12-01",
-      "days_held": 10
+      "days_held": 11
     },
     "AMC": {
       "shares": 3.879183374758413,
       "entry_price": 3.569999933242798,
       "entry_date": "2026-12-10",
-      "days_held": 3
+      "days_held": 4
     }
   },
   "last_prices": {
@@ -50,7 +44,7 @@
       "atr_pct": 0.0523,
       "rsi": 64.9,
       "breakout": false,
-      "signal": "in_position"
+      "signal": "no_signal"
     },
     "AMC": {
       "price": 3.740000009536743,
@@ -914,6 +908,15 @@
       "shares": 3.879183374758413,
       "price": 3.569999933242798,
       "reason": "breakout, atr%=0.064, rsi=64.3"
+    },
+    {
+      "date": "2026-12-16",
+      "symbol": "AFRM",
+      "action": "SELL",
+      "shares": 0.25851041212665404,
+      "price": 64.58999633789062,
+      "reason": "time_exit",
+      "pnl": 1.05
     }
   ],
   "equity_history": [
@@ -1364,7 +1367,11 @@
     {
       "date": "2026-12-15",
       "equity": 183.93
+    },
+    {
+      "date": "2026-12-16",
+      "equity": 183.93
     }
   ],
-  "last_run": "2026-12-15T10:57:37.549875Z"
+  "last_run": "2026-12-16T06:45:45.365018Z"
 }

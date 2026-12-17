@@ -201,10 +201,13 @@
    "target": 26.17,
    "cost": 25.76,
    "max_loss": 0.22,
-   "status": "open",
-   "last": 25.700000762939453,
+   "status": "flat",
+   "last": 25.684999465942383,
    "p_target": 0.0954,
-   "p_stop": 0.3594
+   "p_stop": 0.3594,
+   "exit": 25.68,
+   "exit_time": "15:55",
+   "pnl": -0.08
   }
  ]
 }

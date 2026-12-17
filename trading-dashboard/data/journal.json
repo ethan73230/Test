@@ -189,6 +189,22 @@
    "exit": 5.83,
    "exit_time": "13:55",
    "pnl": -1.04
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "DOW",
+   "qty": 1,
+   "entry": 25.76,
+   "entry_time": "13:02",
+   "signal_time": "12:35",
+   "stop": 25.54,
+   "target": 26.17,
+   "cost": 25.76,
+   "max_loss": 0.22,
+   "status": "open",
+   "last": 25.76,
+   "p_target": 0.0954,
+   "p_stop": 0.3594
   }
  ]
 }

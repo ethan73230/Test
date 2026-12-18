@@ -221,7 +221,7 @@
    "cost": 21.36,
    "max_loss": 0.16,
    "status": "open",
-   "last": 21.36,
+   "last": 21.229999542236328,
    "p_target": 0.2024,
    "p_stop": 0.6414
   },
@@ -237,7 +237,7 @@
    "cost": 20.0,
    "max_loss": 0.2,
    "status": "open",
-   "last": 20.0,
+   "last": 19.950000762939453,
    "p_target": 0.1407,
    "p_stop": 0.5325
   }

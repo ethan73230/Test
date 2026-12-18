@@ -208,6 +208,38 @@
    "exit": 25.68,
    "exit_time": "15:55",
    "pnl": -0.08
+  },
+  {
+   "date": "2026-12-18",
+   "symbol": "GME",
+   "qty": 1,
+   "entry": 21.36,
+   "entry_time": "12:52",
+   "signal_time": "12:45",
+   "stop": 21.2,
+   "target": 21.68,
+   "cost": 21.36,
+   "max_loss": 0.16,
+   "status": "open",
+   "last": 21.36,
+   "p_target": 0.2024,
+   "p_stop": 0.6414
+  },
+  {
+   "date": "2026-12-18",
+   "symbol": "PINS",
+   "qty": 1,
+   "entry": 20.0,
+   "entry_time": "12:52",
+   "signal_time": "12:30",
+   "stop": 19.8,
+   "target": 20.4,
+   "cost": 20.0,
+   "max_loss": 0.2,
+   "status": "open",
+   "last": 20.0,
+   "p_target": 0.1407,
+   "p_stop": 0.5325
   }
  ]
 }

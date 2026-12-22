@@ -258,10 +258,13 @@
    "target": 17.62,
    "cost": 17.18,
    "max_loss": 0.22,
-   "status": "open",
-   "last": 17.157800674438477,
+   "status": "flat",
+   "last": 17.155000686645508,
    "p_target": 0.178,
-   "p_stop": 0.4652
+   "p_stop": 0.4652,
+   "exit": 17.16,
+   "exit_time": "15:55",
+   "pnl": -0.02
   },
   {
    "date": "2026-12-22",
@@ -274,10 +277,13 @@
    "target": 27.16,
    "cost": 26.84,
    "max_loss": 0.22,
-   "status": "open",
-   "last": 26.934999465942383,
+   "status": "flat",
+   "last": 26.959999084472656,
    "p_target": 0.0049,
-   "p_stop": 0.1077
+   "p_stop": 0.1077,
+   "exit": 26.96,
+   "exit_time": "15:55",
+   "pnl": 0.12
   }
  ]
 }

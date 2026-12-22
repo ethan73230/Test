@@ -259,9 +259,25 @@
    "cost": 17.18,
    "max_loss": 0.22,
    "status": "open",
-   "last": 17.065000534057617,
+   "last": 17.1299991607666,
    "p_target": 0.178,
    "p_stop": 0.4652
+  },
+  {
+   "date": "2026-12-22",
+   "symbol": "CMCSA",
+   "qty": 1,
+   "entry": 26.84,
+   "entry_time": "15:29",
+   "signal_time": "15:20",
+   "stop": 26.62,
+   "target": 27.16,
+   "cost": 26.84,
+   "max_loss": 0.22,
+   "status": "open",
+   "last": 26.84,
+   "p_target": 0.0049,
+   "p_stop": 0.1077
   }
  ]
 }

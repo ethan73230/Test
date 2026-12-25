@@ -81,7 +81,7 @@
     },
     "CVNA": {
       "price": 80.6500015258789,
-      "atr_pct": 0.0332,
+      "atr_pct": 0.0333,
       "rsi": 69.3,
       "breakout": false,
       "signal": "in_position"
@@ -102,7 +102,7 @@
     },
     "NVDA": {
       "price": 141.8300018310547,
-      "atr_pct": 0.0497,
+      "atr_pct": 0.0498,
       "rsi": 52.3,
       "breakout": false,
       "signal": "in_position"
@@ -1463,5 +1463,5 @@
       "equity": 189.3
     }
   ],
-  "last_run": "2026-12-25T00:37:32.014852Z"
+  "last_run": "2026-12-25T19:26:07.665357Z"
 }

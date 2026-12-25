@@ -6,31 +6,31 @@
       "shares": 3.879183374758413,
       "entry_price": 3.569999933242798,
       "entry_date": "2026-12-10",
-      "days_held": 10
+      "days_held": 11
     },
     "AMD": {
       "shares": 0.03110030636515788,
       "entry_price": 454.45001220703125,
       "entry_date": "2026-12-16",
-      "days_held": 6
+      "days_held": 7
     },
     "SMCI": {
       "shares": 0.5000071100442989,
       "entry_price": 25.440000534057617,
       "entry_date": "2026-12-17",
-      "days_held": 5
+      "days_held": 6
     },
     "NVDA": {
       "shares": 0.09401835260882604,
       "entry_price": 139.25399780273438,
       "entry_date": "2026-12-18",
-      "days_held": 4
+      "days_held": 5
     },
     "CVNA": {
       "shares": 0.16152313508570185,
       "entry_price": 81.83999633789062,
       "entry_date": "2026-12-23",
-      "days_held": 1
+      "days_held": 2
     }
   },
   "last_prices": {
@@ -81,7 +81,7 @@
     },
     "CVNA": {
       "price": 80.6500015258789,
-      "atr_pct": 0.0333,
+      "atr_pct": 0.0332,
       "rsi": 69.3,
       "breakout": false,
       "signal": "in_position"
@@ -1457,7 +1457,11 @@
     {
       "date": "2026-12-24",
       "equity": 189.3
+    },
+    {
+      "date": "2026-12-25",
+      "equity": 189.3
     }
   ],
-  "last_run": "2026-12-24T19:38:31.974422Z"
+  "last_run": "2026-12-25T00:37:32.014852Z"
 }

@@ -296,10 +296,13 @@
    "target": 11.04,
    "cost": 21.62,
    "max_loss": 0.32,
-   "status": "open",
-   "last": 10.789999961853027,
+   "status": "flat",
+   "last": 10.817500114440918,
    "p_target": 0.0131,
-   "p_stop": 0.2935
+   "p_stop": 0.2935,
+   "exit": 10.82,
+   "exit_time": "15:55",
+   "pnl": 0.02
   },
   {
    "date": "2026-12-31",
@@ -312,10 +315,13 @@
    "target": 26.75,
    "cost": 26.36,
    "max_loss": 0.33,
-   "status": "open",
-   "last": 26.415000915527344,
+   "status": "flat",
+   "last": 26.440000534057617,
    "p_target": 0.021,
-   "p_stop": 0.2161
+   "p_stop": 0.2161,
+   "exit": 26.44,
+   "exit_time": "15:55",
+   "pnl": 0.08
   },
   {
    "date": "2026-12-31",
@@ -328,10 +334,13 @@
    "target": 8.1,
    "cost": 23.73,
    "max_loss": 0.42,
-   "status": "open",
-   "last": 7.820000171661377,
+   "status": "flat",
+   "last": 7.84499979019165,
    "p_target": 0.0156,
-   "p_stop": 0.1702
+   "p_stop": 0.1702,
+   "exit": 7.84,
+   "exit_time": "15:55",
+   "pnl": -0.2
   }
  ]
 }

@@ -1,158 +1,152 @@
 {
-  "cash": 118.97147505508606,
+  "cash": 133.71237169419416,
   "starting_cash": 200,
   "positions": {
-    "AMC": {
-      "shares": 3.879183374758413,
-      "entry_price": 3.569999933242798,
-      "entry_date": "2026-12-10",
-      "days_held": 14
-    },
     "AMD": {
       "shares": 0.03110030636515788,
       "entry_price": 454.45001220703125,
       "entry_date": "2026-12-16",
-      "days_held": 10
+      "days_held": 11
     },
     "SMCI": {
       "shares": 0.5000071100442989,
       "entry_price": 25.440000534057617,
       "entry_date": "2026-12-17",
-      "days_held": 9
+      "days_held": 10
     },
     "NVDA": {
       "shares": 0.09401835260882604,
       "entry_price": 139.25399780273438,
       "entry_date": "2026-12-18",
-      "days_held": 8
+      "days_held": 9
     },
     "CVNA": {
       "shares": 0.16152313508570185,
       "entry_price": 81.83999633789062,
       "entry_date": "2026-12-23",
-      "days_held": 5
+      "days_held": 6
     }
   },
   "last_prices": {
     "PLTR": 203.52000427246094,
-    "NVDA": 136.25999450683594,
-    "AMD": 473.17999267578125,
-    "AMC": 3.7249999046325684,
+    "NVDA": 140.11000061035156,
+    "AMD": 476.95001220703125,
+    "AMC": 3.799999952316284,
     "COIN": 181.6199951171875,
     "MARA": 11.21500015258789,
     "RIOT": 17.649999618530273,
-    "CVNA": 77.86000061035156,
+    "CVNA": 79.76000213623047,
     "UPST": 21.309999465942383,
     "TSLA": 364.70001220703125,
     "AFRM": 64.58999633789062,
     "SOFI": 14.850000381469727,
-    "SMCI": 26.040000915527344,
+    "SMCI": 26.34000015258789,
     "GME": 25.56999969482422,
     "RIVN": 10.8100004196167
   },
   "watchlist_snapshot": {
     "AFRM": {
-      "price": 65.91500091552734,
-      "atr_pct": 0.0398,
-      "rsi": 59.4,
+      "price": 66.86000061035156,
+      "atr_pct": 0.0412,
+      "rsi": 59.1,
       "breakout": false,
       "signal": "no_signal"
     },
     "AMC": {
-      "price": 3.7249999046325684,
-      "atr_pct": 0.0635,
-      "rsi": 54.3,
+      "price": 3.799999952316284,
+      "atr_pct": 0.0665,
+      "rsi": 62.7,
       "breakout": false,
-      "signal": "in_position"
+      "signal": "no_signal"
     },
     "AMD": {
-      "price": 473.17999267578125,
-      "atr_pct": 0.0586,
-      "rsi": 57.7,
+      "price": 476.95001220703125,
+      "atr_pct": 0.0588,
+      "rsi": 61.9,
       "breakout": false,
       "signal": "in_position"
     },
     "COIN": {
-      "price": 93.04000091552734,
-      "atr_pct": 0.0562,
-      "rsi": 33.9,
+      "price": 96.4000015258789,
+      "atr_pct": 0.0594,
+      "rsi": 47.7,
       "breakout": false,
       "signal": "no_signal"
     },
     "CVNA": {
-      "price": 77.86000061035156,
-      "atr_pct": 0.0309,
-      "rsi": 55.9,
+      "price": 79.76000213623047,
+      "atr_pct": 0.0319,
+      "rsi": 57.1,
       "breakout": false,
       "signal": "in_position"
     },
     "GME": {
-      "price": 20.905000686645508,
-      "atr_pct": 0.0527,
-      "rsi": 29.4,
+      "price": 21.110000610351562,
+      "atr_pct": 0.0562,
+      "rsi": 29.8,
       "breakout": false,
       "signal": "no_signal"
     },
     "MARA": {
-      "price": 4.460000038146973,
-      "atr_pct": 0.0953,
-      "rsi": 34.0,
+      "price": 4.739999771118164,
+      "atr_pct": 0.0967,
+      "rsi": 50.0,
       "breakout": false,
       "signal": "no_signal"
     },
     "NVDA": {
-      "price": 136.25999450683594,
-      "atr_pct": 0.0474,
-      "rsi": 52.9,
+      "price": 140.11000061035156,
+      "atr_pct": 0.0463,
+      "rsi": 58.9,
       "breakout": false,
       "signal": "in_position"
     },
     "PLTR": {
-      "price": 211.31500244140625,
-      "atr_pct": 0.0342,
-      "rsi": 71.5,
-      "breakout": true,
-      "signal": "buy_candidate"
+      "price": 208.52999877929688,
+      "atr_pct": 0.0346,
+      "rsi": 72.2,
+      "breakout": false,
+      "signal": "no_signal"
     },
     "RIOT": {
-      "price": 16.825000762939453,
-      "atr_pct": 0.0692,
-      "rsi": 38.2,
+      "price": 17.809999465942383,
+      "atr_pct": 0.0678,
+      "rsi": 53.5,
       "breakout": false,
       "signal": "no_signal"
     },
     "RIVN": {
-      "price": 12.645000457763672,
-      "atr_pct": 0.0507,
-      "rsi": 67.2,
+      "price": 12.800000190734863,
+      "atr_pct": 0.0555,
+      "rsi": 57.7,
       "breakout": false,
       "signal": "no_signal"
     },
     "SMCI": {
-      "price": 26.040000915527344,
-      "atr_pct": 0.0518,
-      "rsi": 59.1,
+      "price": 26.34000015258789,
+      "atr_pct": 0.0536,
+      "rsi": 65.2,
       "breakout": false,
       "signal": "in_position"
     },
     "SOFI": {
-      "price": 12.619999885559082,
-      "atr_pct": 0.0411,
-      "rsi": 41.0,
+      "price": 12.779999732971191,
+      "atr_pct": 0.0417,
+      "rsi": 46.3,
       "breakout": false,
       "signal": "no_signal"
     },
     "TSLA": {
-      "price": 386.15008544921875,
-      "atr_pct": 0.034,
-      "rsi": 77.4,
+      "price": 384.239990234375,
+      "atr_pct": 0.0357,
+      "rsi": 62.0,
       "breakout": false,
       "signal": "no_signal"
     },
     "UPST": {
-      "price": 16.905000686645508,
-      "atr_pct": 0.0503,
-      "rsi": 47.3,
+      "price": 17.065000534057617,
+      "atr_pct": 0.0521,
+      "rsi": 47.6,
       "breakout": false,
       "signal": "no_signal"
     }
@@ -979,6 +973,15 @@
       "shares": 0.16152313508570185,
       "price": 81.83999633789062,
       "reason": "breakout, atr%=0.035, rsi=70.3"
+    },
+    {
+      "date": "2026-12-31",
+      "symbol": "AMC",
+      "action": "SELL",
+      "shares": 3.879183374758413,
+      "price": 3.799999952316284,
+      "reason": "time_exit",
+      "pnl": 0.89
     }
   ],
   "equity_history": [
@@ -1473,7 +1476,11 @@
     {
       "date": "2026-12-30",
       "equity": 186.54
+    },
+    {
+      "date": "2026-12-31",
+      "equity": 187.77
     }
   ],
-  "last_run": "2026-12-30T20:24:30.214725Z"
+  "last_run": "2026-12-31T01:16:12.604018Z"
 }

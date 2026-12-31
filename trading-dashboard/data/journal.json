@@ -284,6 +284,22 @@
    "exit": 26.96,
    "exit_time": "15:55",
    "pnl": 0.12
+  },
+  {
+   "date": "2026-12-31",
+   "symbol": "BKV",
+   "qty": 2,
+   "entry": 10.81,
+   "entry_time": "15:12",
+   "signal_time": "15:10",
+   "stop": 10.65,
+   "target": 11.04,
+   "cost": 21.62,
+   "max_loss": 0.32,
+   "status": "open",
+   "last": 10.81,
+   "p_target": 0.0131,
+   "p_stop": 0.2935
   }
  ]
 }
